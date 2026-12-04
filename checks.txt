@@ -7,14 +7,53 @@
 #   watch <key>      (or: off <key>, the same)     # anything after a # is a comment
 #
 # Keys: reach (the carry checks AC-1..AC-4, and the route with them), route (route_slow + route_skip),
-#   loose (loose_ledger loose_type loose_dupe loose_personal loose_age), impossible (impossible_cap + impossible_mix),
-#   integrity, restore, crosscheck, seal, perk_cache, exempt, hold, or all.
+#   loose (loose_ledger loose_type loose_dupe loose_personal loose_age loose_foreign),
+#   impossible (impossible_cap + impossible_mix + impossible_biome),
+#   integrity, restore, crosscheck, seal, perk_cache, exempt, hold, freeze, lobby_cap, rift_win, rift_proof, speed, or all.
+#
+# speed (roofydev/StealAnEgg#3605, AC-29): the general speed check (no egg: 3 s past the hard run ceiling puts you back
+#   where it began and starts the grab wait). It acts from its first build (roofydev/StealAnEgg#3611); "watch speed" makes it log
+#   only (ac_would ac=speed what=pull mps= ex= n=). "watch reach" also stops it acting.
+#
+# freeze (roofydev/StealAnEgg#2799): the save freeze after a decoy or bait hit. "watch freeze" makes it log only
+#   (ac_would ac=freeze); clients already frozen resume saving within 5 minutes. A hit never acts before this file is read.
+#
+# lobby_cap (roofydev/StealAnEgg#2870, AC-18a): the 5 h lobby boost cap. "watch lobby_cap" lets every USE through, the owner
+#   applies what it is asked and a forged end time runs as written (ac_would ac=lobby_cap why=end|quantity|cap|use).
+#
+# rift_win (roofydev/StealAnEgg#2867): a Rift win faster than half the shortest honest fight (a cheating instance master
+#   writing Won) pays no chest and no thank-you. "watch rift_win" pays it and logs ac_would ac=rift_win secs= min=.
+#
+# rift_proof (roofydev/StealAnEgg#3257): a Rift fight this client can't prove (not the schedule's by its own clock, and no
+#   Portal Key purchase or ownership it saw from VRChat) is ignored: no portal, no fight, no reward. "watch rift_proof"
+#   plays and pays every synced fight again and logs ac_would ac=rift_proof fight= boss=. Publish it if honest fights show
+#   rift_key what=unproven in players' logs (a clock problem, or a key's purchase VRChat did not report).
+#
+# Around every upload: "watch loose_foreign" from just before it until 2-3 days after (players can be on two builds then).
+#
+# impossible_biome (roofydev/StealAnEgg#2798, AC-28): a realm mutation (Riftborn, Infinite) on a pet that can't roll in that
+#   realm becomes the basic pet when it enters a save, and other players see the basic pet. "watch impossible_biome" stops
+#   both (it then only logs ac_would ac=impossible reason=wrong_biome). Publish it before any rollback past a build that
+#   lets another pet roll in a realm (a new guest drop or jackpot pool).
 #
 # Example (remove the # to use it):
 # watch loose_type   # 2026-11-06: honest eggs hidden after the Frost update, fix in #NNNN
 watch rift_proof   # 2026-11-22: a bought Portal Key fight stayed shut for most of the lobby (honest fights unproven); lowered to watch until the cause is fixed
 #
-# WorldPulse (roofydev/StealAnEgg#3516, D-214): anonymous statistics carried in saves. NOT an anti-cheat line.
-#   "pulse 0" (or deleting the line) stops it on every client within about 5 minutes; what is saved stays in the saves.
-#   Rollback build if it lags: branch gh-3604-pulse-revert (roofydev/StealAnEgg#3604).
+# WorldPulse (roofydev/StealAnEgg#3516, D-214; Docs/Plan/TelemetryPlan.md): anonymous statistics carried in saves. NOT an
+#   anti-cheat check: these lines are read by PulseSwitchLogic, and mean nothing to the checks above or to older builds.
+#   The world ships with it OFF. "pulse_pct N" (0..100) runs it for N in every 100 PC players, never on Quest or phones, within
+#   about 5 minutes (each client reads this file at join and every 5 minutes); remove the line or write 0 to stop it (what is
+#   already saved stays in the saves). "pulse_from S" (0..99) is the first bucket of the window: the owner's own, so their client
+#   is always in. Raise N and keep S. Steps and when to go back: TelemetryPlan.md §17.
+#   "pulse 1" is the switch of the builds before roofydev/StealAnEgg#3539 (the live net 9 build): they read it as everyone, Quest
+#   included, and read no pulse_pct line. A build from roofydev/StealAnEgg#3539 on reads only pulse_pct and pulse_from: "pulse 1"
+#   means nothing to it. While players can be on both, the two lines sit side by side.
+#   "pulse 0" (or deleting the line) stops those older builds within about 15 minutes; what is saved stays in the saves.
+#   Rollback build if the live net 9 build lags: branch gh-3604-pulse-revert (roofydev/StealAnEgg#3604).
+#   "pulse_epoch N" (0..65535) is the reset number: raise it by one to make every client wipe its totals and rows and start
+#   again (after an inflated total).
 pulse 1   # 2026-11-27: owner turned it on for the live build (net 9: every client, Quest included)
+# pulse_pct 0
+# pulse_from 0
+# pulse_epoch 0
